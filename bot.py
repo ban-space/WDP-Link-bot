@@ -168,7 +168,7 @@ async def begin_submit(update: Update, context: ContextTypes.DEFAULT_TYPE, kind:
     context.user_data.clear()
     context.user_data["kind"] = kind
     context.user_data["state"] = "student_id"
-    await update.effective_message.reply_text("Enter your student ID (for example, 1604000):")
+    await update.effective_message.reply_text("Enter your student ID:")
 
 
 async def see_others(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -294,7 +294,7 @@ async def handle_group_callback(update: Update, context: ContextTypes.DEFAULT_TY
         await query.message.reply_text("I couldn't find that group. Start again with Group.")
         return
     context.user_data.update(kind="group", group=group_number, state="student_id")
-    await query.message.reply_text(f"Enter the ID of a member of Group {group_number}:")
+    await query.message.reply_text(f"Enter your own student ID to verify you belong to Group {group_number}:")
 
 
 def main():
