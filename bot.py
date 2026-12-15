@@ -269,8 +269,10 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     if text == "👥 Group":
         context.user_data.clear()
-        keyboard = InlineKeyboardMarkup([[InlineKeyboardButton(f"Group {number}", callback_data=f"group:{number}") for number in range(1, 7)],
-                                         [InlineKeyboardButton(f"Group {number}", callback_data=f"group:{number}") for number in range(7, 13)]])
+        keyboard = InlineKeyboardMarkup([
+            [InlineKeyboardButton(f"Group {number}", callback_data=f"group:{number}")]
+            for number in range(1, 13)
+        ])
         await update.effective_message.reply_text("Choose your group:", reply_markup=keyboard)
         return
     if text == "🔎 See Others":
