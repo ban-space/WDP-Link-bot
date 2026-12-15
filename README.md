@@ -9,7 +9,7 @@ Telegram bot for Section A individual and group assignment repository submission
 - **See Others:** choose individual or group submissions. Individual links are shown without student IDs or names; group links include the group number.
 - **Edit My Link:** the original submitting Telegram account can replace its link after the new repository is verified public.
 
-GitHub's unauthenticated API returns 404 both for private repositories and repositories it cannot find. In that case the bot asks the student to check the URL and make the repository public if it is private.
+GitHub's API returns 404 both for private repositories and repositories it cannot find. In that case the bot asks the student to check the URL and make the repository public if it is private. If GitHub rate-limits or the API is unavailable, the bot falls back to checking the repository's public page. A `GITHUB_TOKEN` can be configured to avoid shared-IP API rate limits.
 
 ## Configuration and deployment
 

@@ -19,6 +19,7 @@ log = logging.getLogger(__name__)
 
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 DATABASE_URL = os.environ["DATABASE_URL"]
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN")
 ROSTER_PATH = Path(__file__).with_name("section_a_groups.json")
 GROUPS = json.loads(ROSTER_PATH.read_text(encoding="utf-8"))["groups"]
 STUDENT_IDS = {student_id for members in GROUPS.values() for student_id in members}
@@ -84,7 +85,10 @@ def check_public_github_repo(value: str):
         return "invalid", None
     owner, name, canonical_url = repo
     api_url = f"https://api.github.com/repos/{owner}/{name}"
-    request = Request(api_url, headers={"Accept": "application/vnd.github+json", "User-Agent": "SectionA-Assignment-Bot"})
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "SectionA-Assignment-Bot"}
+    if GITHUB_TOKEN:
+        headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
+    request = Request(api_url, headers=headers)
     try:
         with urlopen(request, timeout=12) as response:
             details = json.loads(response.read().decode("utf-8"))
@@ -95,11 +99,36 @@ def check_public_github_repo(value: str):
         return "unavailable", None
     except HTTPError as error:
         if error.code == 404:
-            return "not_found_or_private", None
-        if error.code == 403:
-            return "rate_limited", None
+            return check_github_page(canonical_url)
+        if error.code in (403, 429) or error.code >= 500:
+            log.warning("GitHub API returned HTTP %s; trying repository page fallback", error.code)
+            return check_github_page(canonical_url)
+        log.warning("GitHub API returned HTTP %s", error.code)
         return "unavailable", None
-    except (URLError, TimeoutError, ValueError, json.JSONDecodeError):
+    except (URLError, TimeoutError, ValueError, json.JSONDecodeError) as error:
+        log.warning("GitHub API check failed (%s); trying repository page fallback", type(error).__name__)
+        return check_github_page(canonical_url)
+
+
+def check_github_page(canonical_url: str):
+    """Fallback visibility check that does not use GitHub's REST API quota."""
+    request = Request(canonical_url, headers={
+        "Accept": "text/html",
+        "User-Agent": "Mozilla/5.0 (compatible; SectionA-Assignment-Bot/1.0)",
+    })
+    try:
+        with urlopen(request, timeout=15) as response:
+            if response.status == 200:
+                return "public", response.geturl().split("?", 1)[0].rstrip("/")
+            log.warning("GitHub repository page returned HTTP %s", response.status)
+            return "unavailable", None
+    except HTTPError as error:
+        if error.code == 404:
+            return "not_found_or_private", None
+        log.warning("GitHub repository page returned HTTP %s", error.code)
+        return "unavailable", None
+    except (URLError, TimeoutError) as error:
+        log.warning("GitHub page fallback failed (%s)", type(error).__name__)
         return "unavailable", None
 
 
