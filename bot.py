@@ -168,7 +168,7 @@ async def begin_submit(update: Update, context: ContextTypes.DEFAULT_TYPE, kind:
     context.user_data.clear()
     context.user_data["kind"] = kind
     context.user_data["state"] = "student_id"
-    await update.effective_message.reply_text("Enter your Section A student ID (for example, BDU1701484 or 1701484):")
+    await update.effective_message.reply_text("Enter your student ID (for example, BDU1701484 or 1701484):")
 
 
 async def see_others(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -264,7 +264,7 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
         else:
             key = context.user_data["group"]
             if student_id not in GROUPS[key]:
-                await update.effective_message.reply_text(f"That ID isn't in Section A Group {key}. Check it and try again.")
+                await update.effective_message.reply_text(f"That ID isn't listed in Group {key}. Check it and try again.")
                 return
         existing = await asyncio.to_thread(get_existing, kind, key)
         if existing:
@@ -294,7 +294,7 @@ async def handle_group_callback(update: Update, context: ContextTypes.DEFAULT_TY
         await query.message.reply_text("I couldn't find that group. Start again with Group.")
         return
     context.user_data.update(kind="group", group=group_number, state="student_id")
-    await query.message.reply_text(f"Enter the ID of a member of Section A Group {group_number}:")
+    await query.message.reply_text(f"Enter the ID of a member of Group {group_number}:")
 
 
 def main():
