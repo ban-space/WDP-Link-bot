@@ -168,6 +168,13 @@ def list_links(kind: str):
         return cur.fetchall()
 
 
+def available_group_numbers():
+    with db_connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT assignment_key FROM assignment_links WHERE assignment_type='group'")
+        submitted = {row[0] for row in cur.fetchall()}
+    return [number for number in sorted(GROUPS, key=int) if number not in submitted]
+
+
 def edit_owned(kind: str, key: str, telegram_id: int, new_url: str):
     with db_connect() as conn, conn.cursor() as cur:
         cur.execute("SELECT pg_advisory_xact_lock(7281946501)")
@@ -269,10 +276,13 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     if text == "👥 Group":
         context.user_data.clear()
+        groups = await asyncio.to_thread(available_group_numbers)
+        if not groups:
+            await update.effective_message.reply_text("All groups have already submitted their links.", reply_markup=MAIN_KEYBOARD)
+            return
         keyboard = InlineKeyboardMarkup([
-            [InlineKeyboardButton(f"Group {number}", callback_data=f"group:{number}")
-             for number in range(start, start + 3)]
-            for start in range(1, 13, 3)
+            [InlineKeyboardButton(f"Group {number}", callback_data=f"group:{number}")]
+            for number in groups
         ])
         await update.effective_message.reply_text("Choose your group:", reply_markup=keyboard)
         return
