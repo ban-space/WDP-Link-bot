@@ -168,7 +168,7 @@ async def begin_submit(update: Update, context: ContextTypes.DEFAULT_TYPE, kind:
     context.user_data.clear()
     context.user_data["kind"] = kind
     context.user_data["state"] = "student_id"
-    await update.effective_message.reply_text("Enter your student ID (for example, BDU1701484 or 1701484):")
+    await update.effective_message.reply_text("Enter your student ID (for example, 1604000):")
 
 
 async def see_others(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -242,7 +242,7 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
         context.user_data.clear()
         keyboard = InlineKeyboardMarkup([[InlineKeyboardButton(f"Group {number}", callback_data=f"group:{number}") for number in range(1, 7)],
                                          [InlineKeyboardButton(f"Group {number}", callback_data=f"group:{number}") for number in range(7, 13)]])
-        await update.effective_message.reply_text("Choose your Section A group:", reply_markup=keyboard)
+        await update.effective_message.reply_text("Choose your group:", reply_markup=keyboard)
         return
     if text == "🔎 See Others":
         await see_others(update, context)
